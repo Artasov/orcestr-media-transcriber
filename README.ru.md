@@ -48,11 +48,54 @@ Orcestr Media Transcriber помогает обрабатывать созвон
 
 Desktop-приложение уже включает всё необходимое для обработки медиа. Пользователю не нужны Python, Node.js и отдельная установка FFmpeg.
 
+## Данные и использование API
+
+- Конвертация только в MP3 выполняется локально и не обращается к OpenAI.
+- Для транскрипции подготовленные аудиочасти отправляются в transcription API OpenAI.
+- API-ключ хранится в локальном browser storage приложения, передаётся только локальному sidecar, а затем OpenAI для транскрипции. В файлы проекта ключ не записывается.
+- Готовые `.mp3` и `.txt` сохраняются рядом с выбранным исходником. Временными частями управляет локальный backend.
+
+Не обрабатывай записи, если у тебя нет права передавать их аудио выбранному провайдеру транскрипции.
+
+## Разработка
+
+Приложение состоит из frontend на React/Vite, локального FastAPI sidecar и desktop shell на Tauri 2. Packaging scripts собирают Python sidecar и добавляют FFmpeg/FFprobe в desktop-приложение.
+
+Требования:
+
+- Node.js LTS и npm;
+- Python 3.12 и `uv`;
+- стабильный Rust и [системные зависимости Tauri](https://v2.tauri.app/start/prerequisites/).
+
+Установка зависимостей и запуск desktop development build:
+
+```bash
+npm ci
+npm --prefix frontend ci
+cd backend
+uv sync --extra dev --extra package
+cd ..
+npm run desktop:dev
+```
+
+Полезные целевые проверки:
+
+```bash
+cd backend
+uv run pytest
+
+cd ../frontend
+npm run typecheck
+npm run build
+```
+
+Платформенные installers собираются командой `npm run package:desktop`. Tauri сохраняет bundles в `src-tauri/target/release/bundle`.
+
 ## Ссылки
 
 - [Страница продукта](https://orcestr.com/ru/media-transcriber)
 - [Orcestr](https://orcestr.com)
-- [Обзор Orcestr](https://github.com/Artasov/orcestr-overview)
+- [Обзор Orcestr](https://github.com/Artasov/orcestr-os)
 - [Как помочь проекту](./CONTRIBUTING.md)
 - [Безопасность](./SECURITY.md)
 - [Лицензия](./LICENSE)

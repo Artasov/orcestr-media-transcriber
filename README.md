@@ -48,11 +48,54 @@ Long recordings are converted with `ffmpeg`, split into audio chunks and sent to
 
 The desktop app includes everything needed for media processing. Python, Node.js and a separate FFmpeg installation are not required.
 
+## Data and API usage
+
+- MP3-only conversion is local and does not call OpenAI.
+- Transcript generation sends prepared audio chunks to OpenAI's transcription API.
+- The API key is stored in the application's local browser storage, passed only to the local sidecar and then to OpenAI for transcription. It is not written to project files.
+- Generated `.mp3` and `.txt` files are written next to the selected source. Temporary chunks are managed by the local backend.
+
+Do not process recordings unless you are allowed to send their audio to the selected transcription provider.
+
+## Development
+
+The application consists of a React/Vite frontend, a local FastAPI sidecar and a Tauri 2 desktop shell. Packaging scripts build the Python sidecar and bundle FFmpeg/FFprobe with the desktop application.
+
+Requirements:
+
+- Node.js LTS and npm;
+- Python 3.12 and `uv`;
+- stable Rust and the [platform prerequisites for Tauri](https://v2.tauri.app/start/prerequisites/).
+
+Install dependencies and start the desktop development build:
+
+```bash
+npm ci
+npm --prefix frontend ci
+cd backend
+uv sync --extra dev --extra package
+cd ..
+npm run desktop:dev
+```
+
+Useful targeted checks:
+
+```bash
+cd backend
+uv run pytest
+
+cd ../frontend
+npm run typecheck
+npm run build
+```
+
+Create platform installers with `npm run package:desktop`. Tauri writes bundles under `src-tauri/target/release/bundle`.
+
 ## Links
 
 - [Product page](https://orcestr.com/media-transcriber)
 - [Orcestr](https://orcestr.com)
-- [Orcestr overview](https://github.com/Artasov/orcestr-overview)
+- [Orcestr overview](https://github.com/Artasov/orcestr-os)
 - [Contributing](./CONTRIBUTING.md)
 - [Security](./SECURITY.md)
 - [License](./LICENSE)
