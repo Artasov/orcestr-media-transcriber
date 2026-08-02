@@ -9,6 +9,8 @@ import uvicorn
 from media_transcriber.config import get_settings
 from media_transcriber.main import app
 
+MAX_TCP_PORT = 65_535
+
 
 class DesktopParentMonitor:
     """Stops the packaged backend when its Tauri lifecycle socket closes."""
@@ -26,7 +28,7 @@ class DesktopParentMonitor:
             watch_port = int(raw_port)
         except ValueError:
             return None
-        if not 1 <= watch_port <= 65_535:
+        if not 1 <= watch_port <= MAX_TCP_PORT:
             return None
         return cls(watch_port)
 
