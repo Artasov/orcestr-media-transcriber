@@ -10,7 +10,7 @@ async function bootstrap() {
   await configureApi();
   ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
     <React.StrictMode>
-      <OrcestrUiProvider mode="dark" surface="orcestr">
+      <OrcestrUiProvider mode="dark">
         <App />
       </OrcestrUiProvider>
     </React.StrictMode>,
